@@ -1,29 +1,10 @@
 import { spawnSync } from "node:child_process";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 const root = process.cwd();
+const baselinePath = path.join(root, "scripts", "slop-baseline.json");
 await mkdir(path.join(root, "evidence"), { recursive: true });
-
-// Hallazgos exigidos por DESIGN.md. Cualquier otro hallazgo hace fallar el gate.
-const justified = [
-  {
-    antipattern: "overused-font",
-    match: /instrument serif/i,
-    reason: "DESIGN.md fija Instrument Serif como fuente display.",
-  },
-  {
-    antipattern: "cream-palette",
-    match: /244,\s*241,\s*234/,
-    reason: "DESIGN.md fija --paper: #F4F1EA.",
-  },
-  {
-    antipattern: "italic-serif-display",
-    match: /instrument serif/i,
-    reason:
-      "DESIGN.md incluye la itálica de Instrument Serif y la portada usa esa itálica solo en «procesos».",
-  },
-];
 
 function runDetect(args) {
   // Mismo detector que `npx impeccable detect`. El binario local evita el warning de npx.
@@ -34,37 +15,94 @@ function runDetect(args) {
   });
 }
 
+function normalizePage(file) {
+  const unix = String(file ?? "").replaceAll("\\", "/");
+  const marker = "/dist/";
+  const index = unix.lastIndexOf(marker);
+  let relative = index >= 0 ? unix.slice(index + marker.length) : unix.replace(/^\.\//, "");
+  relative = relative.replace(/^dist\//, "");
+  // El hash de Astro cambia si cambia el CSS; la página se compara sin ese hash.
+  relative = relative.replace(/\/_astro\/([^/]+)\.[A-Za-z0-9_-]+\.(css|js|mjs)$/, "/_astro/$1.$2");
+  relative = relative.replace(/^_astro\/([^/]+)\.[A-Za-z0-9_-]+\.(css|js|mjs)$/, "_astro/$1.$2");
+  return relative;
+}
+
+function findingKey(rule, page, content) {
+  return `${rule}\n${page}\n${content}`;
+}
+
+function fail(message, code = 1) {
+  console.error(message);
+  process.exit(code);
+}
+
+let baseline;
+try {
+  baseline = JSON.parse(await readFile(baselinePath, "utf8"));
+} catch (error) {
+  fail(`No se pudo leer la línea base ${baselinePath}: ${error.message}`);
+}
+
+if (!baseline || !Array.isArray(baseline.findings)) {
+  fail("La línea base de Impeccable es inválida: falta findings[].");
+}
+
+const baselineIndex = new Map();
+for (const entry of baseline.findings) {
+  if (!entry?.rule || !entry?.page || entry.content == null || !entry.reason) {
+    fail("Cada hallazgo de la línea base necesita rule, page, content y reason.");
+  }
+  baselineIndex.set(findingKey(entry.rule, entry.page, entry.content), entry);
+}
+
 const human = runDetect(["dist/"]);
 const jsonRun = runDetect(["--json", "dist/"]);
 
-const humanOutput = `${human.stdout ?? ""}${human.stderr ?? ""}`;
-let findings = [];
+if (human.error || jsonRun.error) {
+  fail(human.error?.message || jsonRun.error?.message);
+}
+
+const jsonStdout = jsonRun.stdout ?? "";
+if (!jsonStdout.trim()) {
+  fail("La salida JSON de Impeccable está vacía.");
+}
+
+let findings;
 try {
-  findings = JSON.parse(jsonRun.stdout || "[]");
+  findings = JSON.parse(jsonStdout);
 } catch {
-  findings = [];
+  fail("La salida JSON de Impeccable es inválida.");
+}
+
+if (!Array.isArray(findings)) {
+  fail("La salida JSON de Impeccable no es una lista de hallazgos.");
+}
+
+const operationalFailure =
+  human.status === 1 ||
+  jsonRun.status === 1 ||
+  (jsonRun.status !== 0 && jsonRun.status !== 2) ||
+  (human.status !== 0 && human.status !== 2);
+
+if (operationalFailure) {
+  const details = `${human.stderr ?? ""}${jsonRun.stderr ?? ""}`.trim();
+  fail(`Impeccable no pudo completar el scan.${details ? `\n${details}` : ""}`);
 }
 
 const classified = findings.map((finding) => {
-  const haystack = `${finding.snippet ?? ""} ${finding.description ?? ""}`;
-  const rule = justified.find(
-    (item) => item.antipattern === finding.antipattern && item.match.test(haystack),
-  );
+  const page = normalizePage(finding.file);
+  const content = finding.snippet ?? "";
+  const match = baselineIndex.get(findingKey(finding.antipattern, page, content));
   return {
     ...finding,
-    justified: Boolean(rule),
-    reason: rule?.reason ?? null,
+    page,
+    justified: Boolean(match),
+    reason: match?.reason ?? null,
   };
 });
 
 const unjustified = classified.filter((finding) => !finding.justified);
-const scanFailed =
-  Boolean(human.error) ||
-  Boolean(jsonRun.error) ||
-  human.status === 1 ||
-  jsonRun.status === 1 ||
-  (jsonRun.status !== 0 && jsonRun.status !== 2) ||
-  !Array.isArray(findings);
+const humanOutput = `${human.stdout ?? ""}${human.stderr ?? ""}`;
 
 const report = [
   humanOutput.trim(),
@@ -73,10 +111,11 @@ const report = [
   "",
   ...classified.map((finding) => {
     const tag = finding.justified ? "justificado" : "nuevo";
-    return `- [${tag}] ${finding.antipattern}: ${finding.snippet ?? ""} (${finding.file})${finding.reason ? ` — ${finding.reason}` : ""}`;
+    return `- [${tag}] ${finding.antipattern}: ${finding.snippet ?? ""} (${finding.page})${finding.reason ? ` — ${finding.reason}` : ""}`;
   }),
   "",
   `Hallazgos: ${classified.length}. Justificados: ${classified.length - unjustified.length}. Nuevos: ${unjustified.length}.`,
+  "La línea base no se reescribe sola: scripts/slop-baseline.json.",
   "",
 ].join("\n");
 
@@ -87,16 +126,6 @@ await writeFile(
 );
 
 process.stdout.write(report);
-
-if (human.error || jsonRun.error) {
-  console.error(human.error?.message || jsonRun.error?.message);
-  process.exit(1);
-}
-
-if (scanFailed) {
-  console.error("Impeccable no pudo completar el scan.");
-  process.exit(1);
-}
 
 if (unjustified.length > 0) {
   console.error("Impeccable encontró hallazgos nuevos.");

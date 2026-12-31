@@ -64,6 +64,9 @@ const fontOk =
       /Newsreader/i.test(entry.text),
   ) ?? false;
 
+const contrastFailures = shots?.contrast?.failures ?? [];
+const contrastOk = Boolean(shots?.contrast?.checked) && contrastFailures.length === 0;
+
 const lines = [
   "# Resumen de verificación",
   "",
@@ -95,6 +98,14 @@ const lines = [
   fontOk
     ? "- Instrument Serif y Newsreader cargaron. El titular usa Instrument Serif y el texto usa Newsreader."
     : "- No se pudo confirmar la carga de Instrument Serif y Newsreader.",
+  "",
+  "## Contraste",
+  "",
+  contrastOk
+    ? "- Texto <24px ≥4,5:1 en default, hover, focus y aria-pressed, en escritorio y móvil."
+    : contrastFailures.length > 0
+      ? `- Fallos de contraste: ${contrastFailures.length}`
+      : "- No se pudo confirmar el chequeo de contraste.",
   "",
   "## Capturas",
   "",
