@@ -1,0 +1,34 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getPublishedPosts } from "../../lib/posts";
+
+const posts = await getPublishedPosts();
+---
+
+<BaseLayout
+  title="Blog · Lean Méndez"
+  description="Notas sobre software, equipos y lo que aprendo construyendo."
+>
+  <section class="blog-index">
+    <h1 class="blog-index-title">Blog</h1>
+    <ol class="blog-list">
+      {
+        posts.map((post) => (
+          <li class="blog-item">
+            <time class="meta blog-date" datetime={post.data.date.toISOString()}>
+              {post.data.date.toLocaleDateString("es-AR", {
+                year: "numeric",
+                month: "long",
+                day: "numeric",
+              })}
+            </time>
+            <a class="blog-item-link" href={`/blog/${post.id}/`}>
+              <span class="blog-item-title">{post.data.title}</span>
+              <span class="blog-item-desc">{post.data.description}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+</BaseLayout>
