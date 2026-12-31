@@ -3,6 +3,8 @@ title: "Cuando el proceso deja de ayudar"
 date: 2026-12-18
 description: "Un proceso sirve mientras acorta el camino entre una duda y una decisión. Cuando empieza a pedir pruebas de que trabajamos, ya está estorbando."
 publish: true
+tipo: guia
+tema: equipos
 tags:
   - equipos
   - delivery

@@ -3,7 +3,7 @@
 **Repo / deploy:** `LeanMendez/blog`, Astro estático (sin SSR), Cloudflare Pages. Node LTS y pnpm.
 
 **Contenido:** la fuente es `src/content/blog/*.md`. Brainy copia ahí las notas del vault con `publish: true`. El build ignora cualquier archivo con `publish` distinto de `true`. Frontmatter validado con Zod:
-`title` (string), `date` (fecha), `description` (≤160 caracteres), `publish` (boolean), `tags` (string[], opcional), `cover` (imagen, opcional), `coverCaption` (opcional).
+`title` (string), `date` (fecha), `description` (≤160 caracteres), `publish` (boolean), `tags` (string[], opcional), `cover` (imagen, opcional), `coverCaption` (opcional), `tipo` (`nota` | `guia` | `serie`, default `nota`), `tema` (`ia` | `equipos` | `codigo`, obligatorio), `serie` y `orden` (solo en `tipo: serie`), `en` (id de traducción, opcional).
 
 **Páginas del MVP:**
 1. `/`: portada con hero, intro, los últimos 3–5 posts en grilla asimétrica y un bloque de proyectos con capturas y epígrafe «fig. NN».

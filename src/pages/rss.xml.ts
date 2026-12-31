@@ -1,6 +1,6 @@
 import rss from "@astrojs/rss";
 import type { APIContext } from "astro";
-import { getPublishedPosts } from "../lib/posts";
+import { getPublishedPosts, temaLabel, tipoLabel } from "../lib/posts";
 
 export async function GET(context: APIContext) {
   const posts = await getPublishedPosts();
@@ -15,6 +15,7 @@ export async function GET(context: APIContext) {
       description: post.data.description,
       pubDate: post.data.date,
       link: `/blog/${post.id}/`,
+      categories: [tipoLabel(post.data.tipo), temaLabel(post.data.tema)],
     })),
     customData: "<language>es-ar</language>",
   });

@@ -3,6 +3,8 @@ title: "Una revisión que se puede leer"
 date: 2026-12-22
 description: "Una revisión sirve cuando otra persona puede entender el cambio, el riesgo y lo que quedó afuera sin tener que adivinar el contexto."
 publish: true
+tipo: nota
+tema: equipos
 tags:
   - software
   - equipos

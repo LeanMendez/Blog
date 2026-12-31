@@ -1,6 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { getPublishedPosts } from "../../lib/posts";
+import { getPublishedPosts, temaLabel, tipoLabel } from "../../lib/posts";
 
 const posts = await getPublishedPosts();
 ---
@@ -21,6 +21,10 @@ const posts = await getPublishedPosts();
                 month: "long",
                 day: "numeric",
               })}
+              {" · "}
+              {tipoLabel(post.data.tipo)}
+              {" · "}
+              {temaLabel(post.data.tema)}
             </time>
             <a class="blog-item-link" href={`/blog/${post.id}/`}>
               <span class="blog-item-title">{post.data.title}</span>
