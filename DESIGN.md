@@ -19,7 +19,7 @@
 ```
 
 **Reglas de color:**
-- `--accent` solo para texto ≥24px (o ≥18,66px en negrita), subrayados de links, numeración de «fig.», el detalle del hero y el estado hover y focus. Nunca para texto de párrafo, porque da alrededor de 3,7:1 sobre paper (verificar con un chequeador de contraste).
+- `--accent` solo para texto ≥24px, subrayados de links, numeración de «fig.», el detalle del hero y el estado hover y focus. Nunca para texto de párrafo, porque da alrededor de 3,7:1 sobre paper (verificar con un chequeador de contraste).
 - Los links de lectura van en `--ink` con subrayado en `--accent` (`text-decoration-color`, `text-underline-offset: .2em`).
 - El foco es visible: `outline: 2px solid var(--accent); outline-offset: 3px`.
 

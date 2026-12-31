@@ -1,0 +1,76 @@
+{
+  "findings": [
+    {
+      "rule": "overused-font",
+      "page": "404.html",
+      "content": "Primary font: instrument serif",
+      "reason": "DESIGN.md fija Instrument Serif como fuente display."
+    },
+    {
+      "rule": "cream-palette",
+      "page": "404.html",
+      "content": "cream/beige page background rgb(244, 241, 234)",
+      "reason": "DESIGN.md fija --paper: #F4F1EA."
+    },
+    {
+      "rule": "overused-font",
+      "page": "_astro/BaseLayout.css",
+      "content": "font-family:Instrument Serif",
+      "reason": "DESIGN.md fija Instrument Serif como fuente display."
+    },
+    {
+      "rule": "overused-font",
+      "page": "blog/ejemplo-cuando-el-proceso-deja-de-ayudar/index.html",
+      "content": "Primary font: instrument serif",
+      "reason": "DESIGN.md fija Instrument Serif como fuente display."
+    },
+    {
+      "rule": "cream-palette",
+      "page": "blog/ejemplo-cuando-el-proceso-deja-de-ayudar/index.html",
+      "content": "cream/beige page background rgb(244, 241, 234)",
+      "reason": "DESIGN.md fija --paper: #F4F1EA."
+    },
+    {
+      "rule": "overused-font",
+      "page": "blog/ejemplo-una-revision-que-se-puede-leer/index.html",
+      "content": "Primary font: instrument serif",
+      "reason": "DESIGN.md fija Instrument Serif como fuente display."
+    },
+    {
+      "rule": "cream-palette",
+      "page": "blog/ejemplo-una-revision-que-se-puede-leer/index.html",
+      "content": "cream/beige page background rgb(244, 241, 234)",
+      "reason": "DESIGN.md fija --paper: #F4F1EA."
+    },
+    {
+      "rule": "overused-font",
+      "page": "blog/index.html",
+      "content": "Primary font: instrument serif",
+      "reason": "DESIGN.md fija Instrument Serif como fuente display."
+    },
+    {
+      "rule": "cream-palette",
+      "page": "blog/index.html",
+      "content": "cream/beige page background rgb(244, 241, 234)",
+      "reason": "DESIGN.md fija --paper: #F4F1EA."
+    },
+    {
+      "rule": "italic-serif-display",
+      "page": "index.html",
+      "content": "italic serif h1 (instrument serif) at 176px \"Creo cosas, mejoro procesos y lo cuento acá.\"",
+      "reason": "DESIGN.md incluye la itálica de Instrument Serif y la portada usa esa itálica solo en «procesos»."
+    },
+    {
+      "rule": "overused-font",
+      "page": "index.html",
+      "content": "Primary font: instrument serif",
+      "reason": "DESIGN.md fija Instrument Serif como fuente display."
+    },
+    {
+      "rule": "cream-palette",
+      "page": "index.html",
+      "content": "cream/beige page background rgb(244, 241, 234)",
+      "reason": "DESIGN.md fija --paper: #F4F1EA."
+    }
+  ]
+}
