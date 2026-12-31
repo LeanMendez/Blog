@@ -3,6 +3,8 @@ title: "El handoff entre turnos todavía no cierra"
 date: 2026-12-28
 description: "Borrador de ejemplo sobre cómo dejar un turno sin obligar al siguiente a reconstruir el día."
 publish: false
+tipo: nota
+tema: equipos
 tags:
   - equipos
   - ejemplo

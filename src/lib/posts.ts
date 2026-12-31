@@ -2,6 +2,26 @@ import { getCollection, type CollectionEntry } from "astro:content";
 
 export type BlogPost = CollectionEntry<"blog">;
 
+export const tipoLabels = {
+  nota: "nota",
+  guia: "guía",
+  serie: "serie",
+};
+
+export const temaLabels = {
+  ia: "IA aplicada",
+  equipos: "equipos y entrega",
+  codigo: "código y stack",
+};
+
+export function tipoLabel(tipo: BlogPost["data"]["tipo"]): string {
+  return tipoLabels[tipo];
+}
+
+export function temaLabel(tema: BlogPost["data"]["tema"]): string {
+  return temaLabels[tema];
+}
+
 const WORDS_PER_MINUTE = 200;
 
 export function readingTimeMinutes(body: string): number {
