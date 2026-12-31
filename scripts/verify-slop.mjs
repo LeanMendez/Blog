@@ -17,6 +17,12 @@ const justified = [
     match: /244,\s*241,\s*234/,
     reason: "DESIGN.md fija --paper: #F4F1EA.",
   },
+  {
+    antipattern: "italic-serif-display",
+    match: /instrument serif/i,
+    reason:
+      "DESIGN.md incluye la itálica de Instrument Serif y la portada usa esa itálica solo en «procesos».",
+  },
 ];
 
 function runDetect(args) {

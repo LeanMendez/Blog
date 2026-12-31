@@ -44,7 +44,10 @@ const { title, description } = Astro.props;
   </head>
   <body>
     <header class="site-header">
-      <p class="site-name">Lean Méndez</p>
+      <p class="site-name"><a href="/">Lean Méndez</a></p>
+      <nav class="site-nav" aria-label="Secciones">
+        <a href="/blog/">Blog</a>
+      </nav>
     </header>
     <main class="site-main">
       <slot />
