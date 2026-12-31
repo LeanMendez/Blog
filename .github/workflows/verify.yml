@@ -1,0 +1,88 @@
+name: verify
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install lychee
+        run: |
+          curl -fsSL -o /tmp/lychee.tar.gz https://github.com/lycheeverse/lychee/releases/download/lychee-v0.25.0/lychee-x86_64-unknown-linux-gnu.tar.gz
+          tar -xzf /tmp/lychee.tar.gz -C /tmp
+          sudo install -m 755 /tmp/lychee-x86_64-unknown-linux-gnu/lychee /usr/local/bin/lychee
+          lychee --version
+
+      - name: Install dependencies
+        id: install
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: astro check
+        id: check
+        run: pnpm astro check
+
+      - name: build
+        id: build
+        run: pnpm build
+
+      - name: verify shots
+        id: shots
+        run: pnpm verify:shots
+
+      - name: verify links
+        id: links
+        run: pnpm verify:links
+
+      - name: verify lighthouse
+        id: lh
+        run: pnpm verify:lh
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+
+      - name: verify slop
+        id: slop
+        run: pnpm verify:slop
+
+      - name: write summary
+        if: always()
+        run: |
+          mkdir -p evidence
+          node -e '
+            const fs = require("fs");
+            const gates = {
+              install: "${{ steps.install.outcome }}",
+              check: "${{ steps.check.outcome }}",
+              build: "${{ steps.build.outcome }}",
+              shots: "${{ steps.shots.outcome }}",
+              links: "${{ steps.links.outcome }}",
+              lh: "${{ steps.lh.outcome }}",
+              slop: "${{ steps.slop.outcome }}",
+            };
+            fs.writeFileSync("evidence/gates.json", JSON.stringify(gates, null, 2));
+          '
+          pnpm verify:summary
+
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidence
+          path: evidence/
+          if-no-files-found: warn
