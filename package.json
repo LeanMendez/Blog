@@ -20,6 +20,8 @@
     "verify:summary": "node scripts/write-summary.mjs"
   },
   "dependencies": {
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
     "@fontsource-variable/newsreader": "^6.0.3",
     "@fontsource/ibm-plex-mono": "^6.0.2",
     "@fontsource/instrument-serif": "^6.0.1",

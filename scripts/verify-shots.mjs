@@ -32,20 +32,33 @@ async function discoverRoutes() {
   const routes = [];
   if (await exists(path.join(dist, "index.html"))) routes.push("/");
 
-  if (await exists(path.join(dist, "blog", "index.html"))) {
-    routes.push("/blog");
-    const { readdir } = await import("node:fs/promises");
-    const entries = await readdir(path.join(dist, "blog"), { withFileTypes: true });
-    const posts = entries
-      .filter((entry) => entry.isDirectory())
-      .map((entry) => entry.name)
-      .sort();
-    // Latest post is resolved from the listing page when it exists.
-    if (posts.length > 0) {
+  const blogDir = path.join(dist, "blog");
+  if (await exists(blogDir)) {
+    const { readdir, readFile } = await import("node:fs/promises");
+    if (await exists(path.join(blogDir, "index.html"))) {
+      routes.push("/blog");
+    }
+
+    const entries = await readdir(blogDir, { withFileTypes: true });
+    const posts = [];
+    for (const entry of entries) {
+      if (!entry.isDirectory()) continue;
+      const htmlPath = path.join(blogDir, entry.name, "index.html");
+      if (!(await exists(htmlPath))) continue;
+      const html = await readFile(htmlPath, "utf8");
+      const date = html.match(/datetime="([^"]+)"/)?.[1] ?? "";
+      posts.push({ slug: entry.name, date });
+    }
+    posts.sort((a, b) => b.date.localeCompare(a.date));
+
+    if (await exists(path.join(blogDir, "index.html"))) {
       const listing = await (await fetch(`${base}/blog`)).text();
       const match = listing.match(/href="(\/blog\/[^"]+)"/);
       if (match) routes.push(match[1].replace(/\/$/, ""));
-      else routes.push(`/blog/${posts[0]}`);
+      else if (posts[0]) routes.push(`/blog/${posts[0].slug}`);
+    } else if (posts[0]) {
+      // T2 genera rutas mínimas de post para que RSS y sitemap tengan URL válida.
+      routes.push(`/blog/${posts[0].slug}`);
     }
   }
 
