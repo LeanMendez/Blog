@@ -51,14 +51,10 @@ async function discoverRoutes() {
     }
     posts.sort((a, b) => b.date.localeCompare(a.date));
 
-    if (await exists(path.join(blogDir, "index.html"))) {
-      const listing = await (await fetch(`${base}/blog`)).text();
-      const match = listing.match(/href="(\/blog\/[^"]+)"/);
-      if (match) routes.push(match[1].replace(/\/$/, ""));
-      else if (posts[0]) routes.push(`/blog/${posts[0].slug}`);
-    } else if (posts[0]) {
-      // T2 genera rutas mínimas de post para que RSS y sitemap tengan URL válida.
-      routes.push(`/blog/${posts[0].slug}`);
+    // El post más reciente entra siempre. T3 también captura el resto de los
+    // posts publicados para revisar el largo y el que tiene imagen.
+    for (const post of posts) {
+      routes.push(`/blog/${post.slug}`);
     }
   }
 

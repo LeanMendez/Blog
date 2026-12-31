@@ -1,17 +1,22 @@
 ---
 import { render } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import Figure from "../../components/Figure.astro";
 import { getPublishedPosts, readingTimeLabel } from "../../lib/posts";
 
 export async function getStaticPaths() {
   const posts = await getPublishedPosts();
-  return posts.map((post) => ({
+  return posts.map((post, index) => ({
     params: { slug: post.id },
-    props: { post },
+    props: {
+      post,
+      newer: posts[index - 1] ?? null,
+      older: posts[index + 1] ?? null,
+    },
   }));
 }
 
-const { post } = Astro.props;
+const { post, newer, older } = Astro.props;
 const { Content } = await render(post);
 const formattedDate = post.data.date.toLocaleDateString("es-AR", {
   year: "numeric",
@@ -21,29 +26,49 @@ const formattedDate = post.data.date.toLocaleDateString("es-AR", {
 ---
 
 <BaseLayout title={`${post.data.title} · Lean Méndez`} description={post.data.description}>
-  <article class="post-route">
-    <p class="meta">
+  <article class="post">
+    <p class="meta post-meta">
       <time datetime={post.data.date.toISOString()}>{formattedDate}</time>
       {" · "}
       {readingTimeLabel(post.body ?? "")}
     </p>
     <h1 class="post-title">{post.data.title}</h1>
-    <p class="lead">{post.data.description}</p>
+    <p class="lead post-lead">{post.data.description}</p>
     {
       post.data.cover && (
-        <figure class="post-cover">
-          <img
-            src={post.data.cover.src}
-            width={post.data.cover.width}
-            height={post.data.cover.height}
-            alt={post.data.coverCaption ?? post.data.title}
-          />
-          {post.data.coverCaption && <figcaption class="meta">{post.data.coverCaption}</figcaption>}
-        </figure>
+        <Figure
+          src={post.data.cover}
+          alt={post.data.coverCaption ?? post.data.title}
+          caption={post.data.coverCaption ?? post.data.title}
+          index={1}
+          eager
+        />
       )
     }
     <div class="post-body">
       <Content />
     </div>
+    <nav class="post-nav" aria-label="Posts anterior y siguiente">
+      {
+        older ? (
+          <a class="post-nav-link" href={`/blog/${older.id}/`}>
+            <span class="meta">anterior</span>
+            <span class="post-nav-title">{older.data.title}</span>
+          </a>
+        ) : (
+          <span></span>
+        )
+      }
+      {
+        newer ? (
+          <a class="post-nav-link post-nav-next" href={`/blog/${newer.id}/`}>
+            <span class="meta">siguiente</span>
+            <span class="post-nav-title">{newer.data.title}</span>
+          </a>
+        ) : (
+          <span></span>
+        )
+      }
+    </nav>
   </article>
 </BaseLayout>

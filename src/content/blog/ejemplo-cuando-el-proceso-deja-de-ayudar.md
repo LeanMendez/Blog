@@ -31,6 +31,8 @@ La segunda es la cantidad de lugares donde vive la misma verdad. Si el estado de
 
 La tercera es si una persona que no estuvo en la reunión puede retomar el hilo. Si no puede, falta contexto escrito. Eso no se arregla con más reuniones: se arregla dejando la decisión donde el próximo la va a buscar.
 
+![Tres preguntas para revisar un paso del proceso: qué decisión protege, cuánto tarda en verse un bloqueo y si otra persona puede retomar el hilo.](./ejemplo-decision-del-proceso.png)
+
 Sacar un paso da miedo porque parece que bajamos el estándar. A veces es al revés. El estándar sube cuando el equipo puede explicar el trabajo sin actuar una ceremonia. El proceso vuelve a ayudar cuando deja de pedir pruebas de que existimos y vuelve a acortar el camino entre una duda y una decisión.
 
 ## Lo que sí vale la pena dejar escrito
