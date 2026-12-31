@@ -1,18 +1,98 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { getPublishedPosts } from "../lib/posts";
+
+const posts = await getPublishedPosts();
+const [featured, ...recent] = posts;
+
+const intro =
+  "Software Developer, Product Builder y Delivery Engineer desde San Rafael, Mendoza. Escribo sobre software, equipos y lo que aprendo construyendo.";
+
+const projects = [
+  {
+    caption: "TODO: captura real — revisión de un cambio en el equipo.",
+  },
+  {
+    caption: "TODO: captura real — nota de proceso antes de publicar.",
+  },
+  {
+    caption: "TODO: captura real — entrega vista desde el celular.",
+  },
+];
 ---
 
 <BaseLayout
   title="Lean Méndez"
   description="Software Developer, Product Builder y Delivery Engineer desde San Rafael, Mendoza."
 >
-  <p class="meta">edición n.º 01</p>
-  <h1 class="display">Lean Méndez</h1>
-  <p class="lead">
-    Software Developer, Product Builder y Delivery Engineer desde San Rafael,
-    Mendoza.
-  </p>
-  <p class="body-copy">
-    Escribo sobre software, equipos y lo que aprendo construyendo.
-  </p>
+  <section class="home-hero">
+    <h1 class="hero-title">
+      Creo cosas, <br />
+      mejoro <em>procesos</em> <br />
+      y lo cuento acá.
+    </h1>
+    <p class="lead home-intro">{intro}</p>
+    {
+      featured && (
+        <p class="home-hero-link">
+          <a href={`/blog/${featured.id}/`}>Leer el último post</a>
+        </p>
+      )
+    }
+  </section>
+
+  {
+    featured && (
+      <section class="home-posts" aria-labelledby="home-posts-title">
+        <h2 id="home-posts-title" class="home-section-title">Notas</h2>
+        <article class="home-featured">
+          <time class="meta" datetime={featured.data.date.toISOString()}>
+            {featured.data.date.toLocaleDateString("es-AR", {
+              year: "numeric",
+              month: "long",
+              day: "numeric",
+            })}
+          </time>
+          <h3 class="home-featured-title">
+            <a href={`/blog/${featured.id}/`}>{featured.data.title}</a>
+          </h3>
+          <p class="home-featured-desc">{featured.data.description}</p>
+        </article>
+        {recent.length > 0 && (
+          <ol class="home-recent">
+            {recent.map((post) => (
+              <li class="home-recent-item">
+                <time class="meta" datetime={post.data.date.toISOString()}>
+                  {post.data.date.toLocaleDateString("es-AR", {
+                    year: "numeric",
+                    month: "long",
+                    day: "numeric",
+                  })}
+                </time>
+                <a class="home-recent-title" href={`/blog/${post.id}/`}>
+                  {post.data.title}
+                </a>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
+    )
+  }
+
+  <section class="home-projects" aria-labelledby="home-projects-title">
+    <h2 id="home-projects-title" class="home-section-title">Proyectos</h2>
+    {
+      projects.map((project, index) => (
+        <figure class="post-figure home-figure">
+          <div class="figure-placeholder">TODO: captura real</div>
+          <figcaption class="fig-caption">
+            <span class="fig-num">fig. {String(index + 1).padStart(2, "0")}</span>
+            {" — "}
+            {project.caption}
+          </figcaption>
+        </figure>
+      ))
+    }
+  </section>
 </BaseLayout>
