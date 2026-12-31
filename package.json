@@ -1,0 +1,35 @@
+{
+  "name": "blog",
+  "type": "module",
+  "version": "0.0.1",
+  "private": true,
+  "packageManager": "pnpm@10.33.4",
+  "engines": {
+    "node": ">=26.15.1"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "check": "astro check",
+    "verify:shots": "node scripts/verify-shots.mjs",
+    "verify:links": "node scripts/verify-links.mjs",
+    "verify:lh": "node scripts/verify-lh.mjs",
+    "verify:slop": "node scripts/verify-slop.mjs",
+    "verify:summary": "node scripts/write-summary.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/newsreader": "^6.0.3",
+    "@fontsource/ibm-plex-mono": "^6.0.2",
+    "@fontsource/instrument-serif": "^6.0.1",
+    "astro": "7.5.7"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@lhci/cli": "^0.18.0",
+    "impeccable": "^4.13.22",
+    "playwright": "^1.66.1",
+    "typescript": "^6.0.3"
+  }
+}
